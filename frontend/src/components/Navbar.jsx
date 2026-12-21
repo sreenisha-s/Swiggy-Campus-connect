@@ -34,26 +34,26 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-orange-100">
+    <header className="sticky top-0 z-40 bg-[#FFF9F2]/92 backdrop-blur-md border-b border-orange-100/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-16 items-center justify-between gap-3">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="h-10 w-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-600 transition-colors">
+          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+            <div className="h-10 w-10 rounded-full bg-brand-500 text-white flex items-center justify-center shadow-sm group-hover:bg-brand-600 transition-colors">
               <UtensilsCrossed className="h-5 w-5" />
             </div>
             <div className="leading-tight">
               <span className="block font-extrabold text-base tracking-tight text-charcoal">
-                Swiggy <span className="text-brand-500">Campus Connect</span>
+                Swiggy <span className="text-brand-600">Campus Connect</span>
               </span>
               <span className="block text-[11px] font-medium text-gray-500">
-                Smart Hostel Food Companion
+                BIT Sathy • Hostel Food Companion
               </span>
             </div>
           </Link>
 
-          {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          {/* Center Capsule Nav (Inspired by Reference) */}
+          <nav className="hidden lg:flex items-center gap-1 rounded-full bg-white/95 border border-orange-200/80 px-1.5 py-1 shadow-xs">
             {navItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -62,50 +62,50 @@ export default function Navbar() {
                   to={item.to}
                   end={item.to === '/'}
                   className={({ isActive }) =>
-                    `inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold transition-colors ${
+                    `inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
                       isActive
-                        ? 'bg-brand-50 text-brand-600'
-                        : 'text-gray-600 hover:text-brand-600 hover:bg-orange-50/60'
+                        ? 'bg-brand-500 text-white shadow-xs'
+                        : 'text-gray-700 hover:text-brand-600 hover:bg-orange-50'
                     }`
                   }
                 >
-                  {Icon && <Icon className="h-4 w-4" />}
+                  {Icon && <Icon className="h-3.5 w-3.5" />}
                   {item.label}
                 </NavLink>
               );
             })}
           </nav>
 
-          {/* Auth / Profile */}
-          <div className="hidden md:flex items-center gap-2">
+          {/* Right Auth / Wallet Pill */}
+          <div className="hidden md:flex items-center gap-2 shrink-0">
             {student ? (
               <>
                 <Link
                   to="/dashboard"
                   title="Campus Wallet & Rewards"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
                 >
                   <Wallet className="h-3.5 w-3.5" />
                   ₹{student.walletBalance ?? 0} • {student.rewardPoints ?? 0} pts
                 </Link>
                 <Link
                   to="/dashboard"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-orange-50 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold text-gray-700 bg-white border border-orange-200 hover:bg-orange-50 transition-colors"
                 >
-                  <LayoutDashboard className="h-4 w-4 text-brand-500" />
+                  <LayoutDashboard className="h-3.5 w-3.5 text-brand-500" />
                   Dashboard
                 </Link>
                 <Link
                   to="/profile"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-brand-50 text-brand-700 hover:bg-brand-100 transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold bg-brand-500 text-white hover:bg-brand-600 transition-colors"
                 >
-                  <UserCircle2 className="h-4 w-4" />
+                  <UserCircle2 className="h-3.5 w-3.5" />
                   {student.name.split(' ')[0]}
                 </Link>
                 <button
                   onClick={handleLogout}
                   title="Log out"
-                  className="p-2 rounded-xl text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
+                  className="p-2 rounded-full text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -113,16 +113,16 @@ export default function Navbar() {
             ) : (
               <>
                 <Link
-                  to="/login"
-                  className="px-3.5 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-orange-50 transition-colors"
-                >
-                  Login
-                </Link>
-                <Link
                   to="/register"
-                  className="px-4 py-2 rounded-xl text-sm font-semibold bg-brand-500 text-white hover:bg-brand-600 shadow-sm transition-colors"
+                  className="px-3.5 py-2 rounded-full text-xs font-bold text-charcoal bg-white border border-orange-200 hover:bg-orange-50 transition-colors"
                 >
                   Join Campus
+                </Link>
+                <Link
+                  to="/login"
+                  className="px-4 py-2 rounded-full text-xs font-bold bg-brand-500 text-white hover:bg-brand-600 shadow-sm transition-colors"
+                >
+                  BIT Student Login
                 </Link>
               </>
             )}
@@ -131,7 +131,7 @@ export default function Navbar() {
           {/* Mobile Hamburger */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden p-2 rounded-xl text-gray-600 hover:bg-orange-50"
+            className="lg:hidden p-2 rounded-xl text-gray-600 hover:bg-orange-50"
             aria-label="Toggle Menu"
           >
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -141,7 +141,7 @@ export default function Navbar() {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="md:hidden bg-white border-t border-orange-100 px-4 py-4 space-y-1">
+        <div className="lg:hidden bg-white border-t border-orange-100 px-4 py-4 space-y-1">
           {navItems.map((item) => (
             <NavLink
               key={item.to}
@@ -149,7 +149,7 @@ export default function Navbar() {
               end={item.to === '/'}
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
-                `block px-3 py-2.5 rounded-xl text-sm font-semibold ${
+                `block px-3.5 py-2.5 rounded-xl text-sm font-semibold ${
                   isActive ? 'bg-brand-50 text-brand-600' : 'text-gray-700 hover:bg-orange-50'
                 }`
               }
@@ -163,20 +163,20 @@ export default function Navbar() {
                 <Link
                   to="/dashboard"
                   onClick={() => setMobileOpen(false)}
-                  className="px-3 py-2.5 rounded-xl text-sm font-semibold bg-orange-50 text-charcoal"
+                  className="px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-orange-50 text-charcoal"
                 >
-                  Dashboard
+                  Dashboard (Wallet: ₹{student.walletBalance ?? 0})
                 </Link>
                 <Link
                   to="/profile"
                   onClick={() => setMobileOpen(false)}
-                  className="px-3 py-2.5 rounded-xl text-sm font-semibold text-brand-700 bg-brand-50"
+                  className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-brand-700 bg-brand-50"
                 >
                   Profile ({student.name.split(' ')[0]})
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="px-3 py-2.5 rounded-xl text-sm font-semibold text-left text-red-600 hover:bg-red-50"
+                  className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left text-red-600 hover:bg-red-50"
                 >
                   Log Out
                 </button>
@@ -186,14 +186,14 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   onClick={() => setMobileOpen(false)}
-                  className="px-3 py-2.5 rounded-xl text-sm font-semibold text-center border border-orange-200 text-charcoal"
+                  className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-center border border-orange-200 text-charcoal"
                 >
-                  Login
+                  BIT Student Login
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMobileOpen(false)}
-                  className="px-3 py-2.5 rounded-xl text-sm font-semibold text-center bg-brand-500 text-white"
+                  className="px-3.5 py-2.5 rounded-xl text-sm font-semibold text-center bg-brand-500 text-white"
                 >
                   Create Student Account
                 </Link>
