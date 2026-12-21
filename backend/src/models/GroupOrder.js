@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { isMemoryMode, MemoryGroupOrder } from '../config/memoryStore.js';
 
 const groupItemSchema = new mongoose.Schema(
   {
@@ -108,4 +109,15 @@ const groupOrderSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export const GroupOrder = mongoose.model('GroupOrder', groupOrderSchema);
+const MongooseGroupOrder = mongoose.model('GroupOrder', groupOrderSchema);
+
+export const GroupOrder = new Proxy(MongooseGroupOrder, {
+  construct(target, args) {
+    return isMemoryMode() ? new MemoryGroupOrder(...args) : new target(...args);
+  },
+  get(target, prop) {
+    const active = isMemoryMode() ? MemoryGroupOrder : target;
+    const val = active[prop];
+    return typeof val === 'function' ? val.bind(active) : val;
+  },
+});

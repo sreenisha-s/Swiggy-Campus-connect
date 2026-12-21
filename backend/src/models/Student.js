@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { isMemoryMode, memoryStudentModel } from '../config/memoryStore.js';
 
 const studentSchema = new mongoose.Schema(
   {
@@ -76,4 +77,12 @@ studentSchema.methods.matchPassword = async function (enteredPassword) {
   return bcrypt.compare(enteredPassword, this.password);
 };
 
-export const Student = mongoose.model('Student', studentSchema);
+const MongooseStudent = mongoose.model('Student', studentSchema);
+
+export const Student = new Proxy(MongooseStudent, {
+  get(target, prop) {
+    const active = isMemoryMode() ? memoryStudentModel : target;
+    const val = active[prop];
+    return typeof val === 'function' ? val.bind(active) : val;
+  },
+});

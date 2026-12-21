@@ -1,26 +1,29 @@
 import mongoose from 'mongoose';
 import { env } from './env.js';
-
-let memoryServer = null;
+import { setMemoryMode } from './memoryStore.js';
 
 export const connectDB = async () => {
+  const hasExplicitMongo = Boolean(process.env.MONGO_URI && process.env.MONGO_URI.trim());
+  if (process.env.USE_NO_DB === 'true' || (env.nodeEnv === 'production' && !hasExplicitMongo)) {
+    setMemoryMode(true);
+    console.log('Running in zero-database in-memory mode (no external MongoDB required).');
+    return { mode: 'in-memory-store' };
+  }
+
   try {
     const conn = await mongoose.connect(env.mongoUri, {
       serverSelectionTimeoutMS: 4000,
     });
+    setMemoryMode(false);
     console.log(`MongoDB connected: ${conn.connection.host}`);
     return { mode: 'mongodb', uri: env.mongoUri };
   } catch (err) {
-    if (env.allowInMemoryDb && env.nodeEnv !== 'production') {
+    if (env.allowInMemoryDb) {
+      setMemoryMode(true);
       console.warn(
-        `Local MongoDB unavailable (${err.message}). Starting in-memory MongoDB for demo/development...`
+        `MongoDB unavailable (${err.message}). Switched to built-in in-memory store.`
       );
-      const { MongoMemoryServer } = await import('mongodb-memory-server');
-      memoryServer = await MongoMemoryServer.create();
-      const memUri = memoryServer.getUri();
-      await mongoose.connect(memUri);
-      console.log('In-memory MongoDB connected (demo/development fallback)');
-      return { mode: 'in-memory', uri: memUri };
+      return { mode: 'in-memory-store' };
     }
     console.error('MongoDB connection failed:', err.message);
     process.exit(1);
@@ -28,9 +31,7 @@ export const connectDB = async () => {
 };
 
 export const disconnectDB = async () => {
-  await mongoose.disconnect();
-  if (memoryServer) {
-    await memoryServer.stop();
-    memoryServer = null;
+  if (mongoose.connection.readyState !== 0) {
+    await mongoose.disconnect();
   }
 };

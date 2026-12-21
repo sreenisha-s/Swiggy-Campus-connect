@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { isMemoryMode, memoryLunchSlotModel } from '../config/memoryStore.js';
 
 const lunchSlotSchema = new mongoose.Schema(
   {
@@ -45,4 +46,12 @@ const lunchSlotSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-export const LunchSlot = mongoose.model('LunchSlot', lunchSlotSchema);
+const MongooseLunchSlot = mongoose.model('LunchSlot', lunchSlotSchema);
+
+export const LunchSlot = new Proxy(MongooseLunchSlot, {
+  get(target, prop) {
+    const active = isMemoryMode() ? memoryLunchSlotModel : target;
+    const val = active[prop];
+    return typeof val === 'function' ? val.bind(active) : val;
+  },
+});
