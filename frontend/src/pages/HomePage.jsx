@@ -112,19 +112,44 @@ export default function HomePage() {
         {/* Warm cream gradient overlay so left text is crisp and right artwork shines */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#FFF9F2]/95 via-[#FFF9F2]/85 to-[#FFF9F2]/20 lg:via-[#FFF9F2]/75 lg:to-transparent" />
 
-        {/* Live Animated Rising Steam / Smoke from Biryani & Masala Dosa */}
+        {/* Extra Live Animated Rising Steam / Smoke from Biryani, Dosa & Filter Coffee */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[58%] overflow-hidden"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[60%] overflow-hidden"
         >
-          {/* Steam plume 1 (over Biryani pot) */}
+          {/* Biryani Pot Steam (2 layered plumes) */}
           <svg
             viewBox="0 0 120 180"
-            className="steam-wisp absolute right-[28%] bottom-[38%] w-24 h-36 text-white/80 blur-[2px]"
+            className="steam-wisp absolute right-[32%] bottom-[38%] w-28 h-44 text-white/90 blur-[2px]"
             fill="none"
           >
             <path
-              d="M55 165 C35 130, 80 105, 50 70 C28 45, 72 22, 56 5"
+              d="M55 165 C32 128, 82 102, 48 66 C26 42, 74 20, 56 5"
+              stroke="currentColor"
+              strokeWidth="12"
+              strokeLinecap="round"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 120 180"
+            className="steam-wisp-delay-1 absolute right-[26%] bottom-[42%] w-24 h-40 text-orange-50/85 blur-[3px]"
+            fill="none"
+          >
+            <path
+              d="M60 165 C84 125, 34 98, 68 62 C88 38, 40 18, 60 5"
+              stroke="currentColor"
+              strokeWidth="10"
+              strokeLinecap="round"
+            />
+          </svg>
+          {/* Masala Dosa & Sambar Steam */}
+          <svg
+            viewBox="0 0 120 180"
+            className="steam-wisp-delay-2 absolute right-[16%] bottom-[30%] w-24 h-36 text-white/85 blur-[2.5px]"
+            fill="none"
+          >
+            <path
+              d="M58 165 C36 132, 80 102, 52 70 C30 44, 76 22, 58 6"
               stroke="currentColor"
               strokeWidth="10"
               strokeLinecap="round"
@@ -132,38 +157,38 @@ export default function HomePage() {
           </svg>
           <svg
             viewBox="0 0 120 180"
-            className="steam-wisp-delay-1 absolute right-[22%] bottom-[40%] w-20 h-32 text-orange-50/75 blur-[3px]"
+            className="steam-wisp-delay-3 absolute right-[38%] bottom-[30%] w-20 h-32 text-white/80 blur-[3px]"
             fill="none"
           >
             <path
-              d="M60 165 C80 125, 38 100, 66 65 C85 40, 42 20, 60 5"
+              d="M55 165 C76 130, 34 102, 60 70 C78 46, 42 24, 58 8"
               stroke="currentColor"
-              strokeWidth="8"
+              strokeWidth="9"
               strokeLinecap="round"
             />
           </svg>
-          {/* Steam plume 2 (over Masala Dosa & Sambar) */}
+          {/* Filter Coffee Tumbler Steam (2 extra plumes) */}
           <svg
             viewBox="0 0 120 180"
-            className="steam-wisp-delay-2 absolute right-[10%] bottom-[30%] w-20 h-32 text-white/75 blur-[2.5px]"
+            className="steam-wisp absolute right-[8%] bottom-[36%] w-20 h-36 text-white/90 blur-[2px]"
             fill="none"
           >
             <path
-              d="M58 165 C38 135, 78 105, 52 72 C32 45, 74 22, 58 6"
+              d="M58 165 C42 132, 76 105, 52 70 C36 45, 72 22, 58 5"
               stroke="currentColor"
-              strokeWidth="8"
+              strokeWidth="9"
               strokeLinecap="round"
             />
           </svg>
           <svg
             viewBox="0 0 120 180"
-            className="steam-wisp absolute right-[35%] bottom-[32%] w-16 h-28 text-white/65 blur-[3px]"
+            className="steam-wisp-delay-1 absolute right-[5%] bottom-[34%] w-16 h-32 text-orange-50/85 blur-[2.5px]"
             fill="none"
           >
             <path
-              d="M55 165 C75 132, 36 105, 60 72 C76 48, 44 24, 58 8"
+              d="M62 165 C78 132, 42 104, 64 70 C80 46, 46 22, 60 6"
               stroke="currentColor"
-              strokeWidth="7"
+              strokeWidth="8"
               strokeLinecap="round"
             />
           </svg>
