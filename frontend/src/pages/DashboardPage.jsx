@@ -1,0 +1,225 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Users, Clock, Wallet, Sparkles, ArrowRight, Plus, Store, MapPin } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { foodApi, studentApi } from '../services/api';
+import LoadingSpinner from '../components/LoadingSpinner';
+import StatusBadge from '../components/StatusBadge';
+
+export default function DashboardPage() {
+  const { student } = useAuth();
+  const [summary, setSummary] = useState(null);
+  const [nearbyHotels, setNearbyHotels] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    Promise.all([
+      studentApi.getDashboard(),
+      foodApi.restaurants({ college: student?.college || '' }),
+    ])
+      .then(([dashRes, restRes]) => {
+        setSummary(dashRes.data.summary);
+        setNearbyHotels(restRes.data.restaurants || []);
+      })
+      .catch((err) => setError(err.response?.data?.message || 'Could not load dashboard.'))
+      .finally(() => setLoading(false));
+  }, [student?.college]);
+
+  if (loading) return <LoadingSpinner label="Loading your campus dashboard..." />;
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      {/* Welcome Banner */}
+      <div className="card-surface p-6 sm:p-8 bg-gradient-to-r from-brand-500 to-brand-600 text-white border-none">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-orange-100">
+              {student?.college} • {student?.hostel} • Room {student?.roomNumber}
+            </p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold mt-1">
+              Welcome back, {student?.name}!
+            </h1>
+            <p className="text-sm text-orange-100 mt-1">
+              Default Budget: ₹{student?.defaultBudget} • Preferred Lunch:{' '}
+              {student?.preferredLunchSlot}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              to="/budgetbite"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-brand-600 font-bold text-sm hover:bg-orange-50"
+            >
+              <Wallet className="h-4 w-4" /> Browse BudgetBite
+            </Link>
+            <Link
+              to="/groupsaver"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-charcoal text-white font-bold text-sm hover:bg-black/80"
+            >
+              <Plus className="h-4 w-4" /> Start GroupSaver
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {error && (
+        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
+        </div>
+      )}
+
+      {/* Quick Stats */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className="card-surface p-5">
+          <div className="flex items-center justify-between text-gray-500 text-xs font-semibold mb-2">
+            <span>MY GROUP ORDERS</span>
+            <Users className="h-4 w-4 text-brand-500" />
+          </div>
+          <p className="text-3xl font-extrabold text-charcoal">{summary?.myGroupsCount || 0}</p>
+        </div>
+        <div className="card-surface p-5">
+          <div className="flex items-center justify-between text-gray-500 text-xs font-semibold mb-2">
+            <span>OPEN CAMPUS GROUPS</span>
+            <Sparkles className="h-4 w-4 text-brand-500" />
+          </div>
+          <p className="text-3xl font-extrabold text-charcoal">{summary?.openGroupsCount || 0}</p>
+        </div>
+        <div className="card-surface p-5">
+          <div className="flex items-center justify-between text-gray-500 text-xs font-semibold mb-2">
+            <span>TODAY&apos;S LUNCHSYNC SLOTS</span>
+            <Clock className="h-4 w-4 text-brand-500" />
+          </div>
+          <p className="text-3xl font-extrabold text-charcoal">{summary?.todaySlotsCount || 0}</p>
+        </div>
+      </div>
+
+      {/* Detected Nearby Hotels for Student's College */}
+      {nearbyHotels.length > 0 && (
+        <div className="card-surface p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-lg text-charcoal flex items-center gap-2">
+              <Store className="h-5 w-5 text-brand-500" />
+              Detected Nearby Hotels for {student?.college}
+            </h2>
+            <Link
+              to={`/budgetbite?college=${encodeURIComponent(student?.college || '')}`}
+              className="text-xs font-bold text-brand-600 hover:underline inline-flex items-center gap-1"
+            >
+              Explore Menus <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {nearbyHotels.map((hotel) => (
+              <Link
+                key={hotel.restaurantId}
+                to={`/budgetbite?college=${encodeURIComponent(student?.college || '')}`}
+                className="p-4 rounded-xl border border-orange-100 bg-[#FFFBF7] hover:border-brand-300 transition-colors"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-sm text-charcoal truncate">{hotel.name}</span>
+                  {hotel.rating && (
+                    <span className="text-[11px] font-bold text-emerald-700 shrink-0">
+                      ★ {hotel.rating}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-gray-500 truncate mt-0.5">{hotel.cuisine}</p>
+                <p className="text-[11px] text-brand-600 font-semibold mt-2 flex items-center gap-1">
+                  <MapPin className="h-3 w-3 shrink-0" />
+                  <span className="truncate">{hotel.campusDistance}</span>
+                </p>
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Active Groups & LunchSync */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="card-surface p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-bold text-lg text-charcoal">Your GroupSaver Orders</h2>
+            <Link to="/groupsaver" className="text-xs font-bold text-brand-600 hover:underline">
+              View all
+            </Link>
+          </div>
+          {summary?.myGroups?.length ? (
+            <div className="space-y-3">
+              {summary.myGroups.map((g) => (
+                <Link
+                  key={g._id}
+                  to={`/groupsaver/${g.groupCode}`}
+                  className="block p-4 rounded-xl border border-orange-100 hover:border-brand-300 bg-[#FFFBF7] transition-colors"
+                >
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <span className="font-bold text-sm text-charcoal">{g.name}</span>
+                    <StatusBadge status={g.status} />
+                  </div>
+                  <div className="text-xs text-gray-500 flex items-center justify-between">
+                    <span>
+                      Code: <strong className="text-brand-600">{g.groupCode}</strong> •{' '}
+                      {g.restaurantName}
+                    </span>
+                    <span className="font-semibold text-charcoal">
+                      ₹{g.combinedTotal} ({g.members.length}/{g.maxMembers})
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <div className="text-sm text-gray-500 py-6 text-center">
+              You haven&apos;t joined a group order yet.{' '}
+              <Link to="/groupsaver" className="text-brand-600 font-semibold hover:underline">
+                Create or join one!
+              </Link>
+            </div>
+          )}
+        </div>
+
+        <div className="card-surface p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-bold text-lg text-charcoal">Today&apos;s LunchSync Windows</h2>
+            <Link to="/lunchsync" className="text-xs font-bold text-brand-600 hover:underline">
+              Coordinate Lunch
+            </Link>
+          </div>
+          {summary?.todaySlots?.length ? (
+            <div className="space-y-3">
+              {summary.todaySlots.map((slot) => (
+                <div
+                  key={slot._id}
+                  className="p-4 rounded-xl border border-orange-100 bg-[#FFFBF7] flex items-center justify-between gap-3"
+                >
+                  <div>
+                    <span className="inline-block text-xs font-bold text-brand-700 bg-brand-50 px-2 py-0.5 rounded-md mb-1">
+                      {slot.slotLabel}
+                    </span>
+                    <p className="font-bold text-sm text-charcoal">
+                      {slot.groupOrder?.name || 'Campus Lunch Group'}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {slot.groupOrder?.restaurantName} • {slot.hostelZone}
+                    </p>
+                  </div>
+                  {slot.groupOrder?.groupCode && (
+                    <Link
+                      to={`/groupsaver/${slot.groupOrder.groupCode}`}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 hover:underline shrink-0"
+                    >
+                      Open <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-gray-500 py-6 text-center">
+              No lunch slots scheduled yet today.
+            </p>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

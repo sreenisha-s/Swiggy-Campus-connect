@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: #fffbf7;
+    color: #1e2028;
+  }
+}
+
+.card-surface {
+  @apply bg-white rounded-2xl border border-orange-100/80 shadow-sm;
+}

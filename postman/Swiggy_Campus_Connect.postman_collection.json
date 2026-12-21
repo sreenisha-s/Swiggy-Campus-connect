@@ -1,0 +1,114 @@
+{
+  "info": {
+    "name": "Swiggy Campus Connect API",
+    "description": "Postman collection for testing Swiggy Campus Connect REST APIs (Auth, BudgetBite, GroupSaver, LunchSync, AI Assistant, Swiggy MCP).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "groupCode", "value": "CMP123" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Demo Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const res = pm.response.json();",
+              "if (res.token) pm.collectionVariables.set('token', res.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/auth/demo-login"
+      }
+    },
+    {
+      "name": "Auth - Register Student",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Student\",\n  \"email\": \"test.student@campus.edu\",\n  \"password\": \"TestPass123!\",\n  \"hostel\": \"Hostel Block A\",\n  \"roomNumber\": \"210\",\n  \"dietaryPreference\": \"veg\",\n  \"defaultBudget\": \"100-150\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "BudgetBite - Discover Meals",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/food/discover?budgetRange=100-150&dietary=veg"
+      }
+    },
+    {
+      "name": "GroupSaver - List Open Groups",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/groups?status=open"
+      }
+    },
+    {
+      "name": "GroupSaver - Create Group",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Hostel Lunch Squad\",\n  \"restaurantId\": \"demo-rest-1\",\n  \"lunchSlot\": \"12:30 PM - 1:00 PM\",\n  \"hostelLocation\": \"Hostel Block B Gate\",\n  \"maxMembers\": 4\n}"
+        },
+        "url": "{{baseUrl}}/groups"
+      }
+    },
+    {
+      "name": "GroupSaver - Get Group Details",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/groups/{{groupCode}}"
+      }
+    },
+    {
+      "name": "LunchSync - List Lunch Slots",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/lunch-slots"
+      }
+    },
+    {
+      "name": "AI Assistant - Chat",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"message\": \"I have ₹150 and need vegetarian lunch for three friends\"\n}"
+        },
+        "url": "{{baseUrl}}/ai/chat"
+      }
+    },
+    {
+      "name": "Swiggy MCP - Status",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/mcp/status"
+      }
+    }
+  ]
+}
