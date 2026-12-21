@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { HashRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { SocketProvider } from './context/SocketContext';
 import Navbar from './components/Navbar';
@@ -21,7 +21,7 @@ export default function App() {
   return (
     <AuthProvider>
       <SocketProvider>
-        <BrowserRouter>
+        <HashRouter>
           <div className="min-h-screen flex flex-col bg-[#FFFBF7]">
             <Navbar />
             <main className="flex-1">
@@ -55,7 +55,7 @@ export default function App() {
             <Footer />
             <AssistantDrawer />
           </div>
-        </BrowserRouter>
+        </HashRouter>
       </SocketProvider>
     </AuthProvider>
   );
