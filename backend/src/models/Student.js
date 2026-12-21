@@ -58,6 +58,30 @@ const studentSchema = new mongoose.Schema(
       type: String,
       default: '12:30 PM - 1:00 PM',
     },
+    walletBalance: {
+      type: Number,
+      default: 0,
+    },
+    rewardPoints: {
+      type: Number,
+      default: 0,
+    },
+    totalOrdersCount: {
+      type: Number,
+      default: 0,
+    },
+    firstOrderUsed: {
+      type: Boolean,
+      default: false,
+    },
+    walletHistory: [
+      {
+        title: { type: String, required: true },
+        amount: { type: Number, required: true },
+        type: { type: String, enum: ['credit', 'debit'], required: true },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
     isDemo: {
       type: Boolean,
       default: false,

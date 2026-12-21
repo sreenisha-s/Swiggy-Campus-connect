@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Users, Clock, Wallet, Sparkles, ArrowRight, Plus, Store, MapPin } from 'lucide-react';
+import { Users, Clock, Wallet, Sparkles, ArrowRight, Plus, Store, MapPin, Award, Tag } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { foodApi, studentApi } from '../services/api';
+import { foodApi, orderApi, studentApi } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import StatusBadge from '../components/StatusBadge';
 import CampusMapCard from '../components/CampusMapCard';
@@ -11,6 +11,7 @@ export default function DashboardPage() {
   const { student } = useAuth();
   const [summary, setSummary] = useState(null);
   const [nearbyHotels, setNearbyHotels] = useState([]);
+  const [offersData, setOffersData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -18,14 +19,16 @@ export default function DashboardPage() {
     Promise.all([
       studentApi.getDashboard(),
       foodApi.restaurants({ college: student?.college || '' }),
+      orderApi.getOffers().catch(() => null),
     ])
-      .then(([dashRes, restRes]) => {
+      .then(([dashRes, restRes, offersRes]) => {
         setSummary(dashRes.data.summary);
         setNearbyHotels(restRes.data.restaurants || []);
+        if (offersRes?.data) setOffersData(offersRes.data);
       })
       .catch((err) => setError(err.response?.data?.message || 'Could not load dashboard.'))
       .finally(() => setLoading(false));
-  }, [student?.college]);
+  }, [student?.college, student?.walletBalance, student?.rewardPoints]);
 
   if (loading) return <LoadingSpinner label="Loading your campus dashboard..." />;
 
@@ -70,7 +73,33 @@ export default function DashboardPage() {
       )}
 
       {/* Quick Stats */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <div className="card-surface p-5 bg-emerald-50/60 border-emerald-200">
+          <div className="flex items-center justify-between text-emerald-800 text-xs font-semibold mb-2">
+            <span>CAMPUS WALLET</span>
+            <Wallet className="h-4 w-4 text-emerald-600" />
+          </div>
+          <p className="text-3xl font-extrabold text-emerald-900">
+            ₹{student?.walletBalance ?? 0}
+          </p>
+          <p className="text-[11px] text-emerald-700 mt-1">
+            Repeat orders earn 10% cashback
+          </p>
+        </div>
+
+        <div className="card-surface p-5 bg-purple-50/60 border-purple-200">
+          <div className="flex items-center justify-between text-purple-800 text-xs font-semibold mb-2">
+            <span>STUDENT REWARDS</span>
+            <Award className="h-4 w-4 text-purple-600" />
+          </div>
+          <p className="text-3xl font-extrabold text-purple-900">
+            {student?.rewardPoints ?? 0} pts
+          </p>
+          <p className="text-[11px] text-purple-700 mt-1">
+            Tier: <strong>{offersData?.wallet?.tier?.name || 'Freshers Bite'}</strong>
+          </p>
+        </div>
+
         <div className="card-surface p-5">
           <div className="flex items-center justify-between text-gray-500 text-xs font-semibold mb-2">
             <span>MY GROUP ORDERS</span>
@@ -78,13 +107,7 @@ export default function DashboardPage() {
           </div>
           <p className="text-3xl font-extrabold text-charcoal">{summary?.myGroupsCount || 0}</p>
         </div>
-        <div className="card-surface p-5">
-          <div className="flex items-center justify-between text-gray-500 text-xs font-semibold mb-2">
-            <span>OPEN CAMPUS GROUPS</span>
-            <Sparkles className="h-4 w-4 text-brand-500" />
-          </div>
-          <p className="text-3xl font-extrabold text-charcoal">{summary?.openGroupsCount || 0}</p>
-        </div>
+
         <div className="card-surface p-5">
           <div className="flex items-center justify-between text-gray-500 text-xs font-semibold mb-2">
             <span>TODAY&apos;S LUNCHSYNC SLOTS</span>
@@ -93,6 +116,60 @@ export default function DashboardPage() {
           <p className="text-3xl font-extrabold text-charcoal">{summary?.todaySlotsCount || 0}</p>
         </div>
       </div>
+
+      {/* Coupons & Wallet History */}
+      {offersData && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 card-surface p-6 space-y-3">
+            <h2 className="font-bold text-lg text-charcoal flex items-center gap-2">
+              <Tag className="h-5 w-5 text-brand-500" /> Available Campus Coupons (Demo)
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {offersData.offers.map((offer) => (
+                <div
+                  key={offer.code}
+                  className="p-3.5 rounded-xl border border-orange-100 bg-[#FFFBF7]"
+                >
+                  <span className="inline-block text-xs font-extrabold px-2 py-0.5 rounded-md bg-brand-50 text-brand-700 mb-1.5">
+                    {offer.code}
+                  </span>
+                  <p className="font-bold text-xs text-charcoal">{offer.title}</p>
+                  <p className="text-[11px] text-gray-500 mt-1">{offer.description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 card-surface p-6 space-y-3">
+            <h2 className="font-bold text-lg text-charcoal flex items-center gap-2">
+              <Wallet className="h-5 w-5 text-emerald-600" /> Recent Wallet Savings
+            </h2>
+            {offersData.wallet?.walletHistory?.length ? (
+              <div className="space-y-2 max-h-40 overflow-y-auto">
+                {offersData.wallet.walletHistory.map((tx, idx) => (
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between text-xs p-2.5 rounded-xl bg-[#FFFBF7] border border-orange-100"
+                  >
+                    <span className="text-gray-700 truncate pr-2">{tx.title}</span>
+                    <span
+                      className={`font-bold shrink-0 ${
+                        tx.type === 'credit' ? 'text-emerald-700' : 'text-red-600'
+                      }`}
+                    >
+                      {tx.type === 'credit' ? `+₹${tx.amount}` : `-₹${tx.amount}`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-gray-500 py-4">
+                Place your first 1-tap order in BudgetBite to earn Wallet Cashback &amp; Reward Points!
+              </p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Detected Nearby Hotels + Right-Side College Map */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

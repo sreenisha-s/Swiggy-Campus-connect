@@ -17,6 +17,11 @@ const sanitizeStudent = (student) => ({
   dietaryPreference: student.dietaryPreference,
   defaultBudget: student.defaultBudget,
   preferredLunchSlot: student.preferredLunchSlot,
+  walletBalance: student.walletBalance ?? 0,
+  rewardPoints: student.rewardPoints ?? 0,
+  totalOrdersCount: student.totalOrdersCount ?? 0,
+  firstOrderUsed: Boolean(student.firstOrderUsed),
+  walletHistory: student.walletHistory || [],
   isDemo: student.isDemo,
 });
 

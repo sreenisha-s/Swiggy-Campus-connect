@@ -369,6 +369,7 @@ const enrichItem = (item, college = '') => {
     ...item,
     restaurant: rest?.name || 'Campus Demo Kitchen',
     cuisine: rest?.cuisine || 'Indian',
+    isCanteen: Boolean(rest?.isCanteen),
     campusDistance: rest?.campusDistance || `${dist} from ${locality.gate}`,
     deliveryCharge,
     platformFee,

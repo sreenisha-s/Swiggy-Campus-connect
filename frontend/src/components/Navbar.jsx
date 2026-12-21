@@ -82,6 +82,14 @@ export default function Navbar() {
               <>
                 <Link
                   to="/dashboard"
+                  title="Campus Wallet & Rewards"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                >
+                  <Wallet className="h-3.5 w-3.5" />
+                  ₹{student.walletBalance ?? 0} • {student.rewardPoints ?? 0} pts
+                </Link>
+                <Link
+                  to="/dashboard"
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-gray-700 hover:bg-orange-50 transition-colors"
                 >
                   <LayoutDashboard className="h-4 w-4 text-brand-500" />

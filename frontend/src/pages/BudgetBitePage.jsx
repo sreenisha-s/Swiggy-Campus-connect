@@ -9,11 +9,15 @@ import {
   MapPin,
   Store,
   IndianRupee,
+  Tag,
+  Wallet,
 } from 'lucide-react';
 import { foodApi } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import FoodCard from '../components/FoodCard';
 import LoadingSpinner from '../components/LoadingSpinner';
 import CampusMapCard from '../components/CampusMapCard';
+import QuickOrderModal from '../components/QuickOrderModal';
 
 const CAMPUS_NAME = 'Bannari Amman Institute of Technology';
 
@@ -26,9 +30,11 @@ const BUDGET_RANGES = [
 ];
 
 export default function BudgetBitePage() {
+  const { student } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
+  const [spotType, setSpotType] = useState('all'); // 'all' | 'canteen' | 'hotel'
   const [budgetRange, setBudgetRange] = useState(searchParams.get('budgetRange') || '');
   const [maxTotal, setMaxTotal] = useState(searchParams.get('maxTotal') || '');
   const [dietary, setDietary] = useState(searchParams.get('dietary') || 'all');
@@ -40,6 +46,7 @@ export default function BudgetBitePage() {
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [orderItem, setOrderItem] = useState(null);
 
   const fetchMeals = async (overrides = {}) => {
     setLoading(true);
@@ -94,8 +101,20 @@ export default function BudgetBitePage() {
     navigate(`/groupsaver?restaurantId=${item.restaurantId}&itemId=${item.itemId}`);
   };
 
+  const filteredSpots = nearbyHotels.filter((h) => {
+    if (spotType === 'canteen') return h.isCanteen;
+    if (spotType === 'hotel') return !h.isCanteen;
+    return true;
+  });
+
+  const filteredItems = items.filter((it) => {
+    if (spotType === 'canteen') return it.isCanteen;
+    if (spotType === 'hotel') return !it.isCanteen;
+    return true;
+  });
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
@@ -103,11 +122,10 @@ export default function BudgetBitePage() {
             <MapPin className="h-3.5 w-3.5" /> {CAMPUS_NAME}
           </span>
           <h1 className="text-3xl font-extrabold text-charcoal">
-            Affordable Food &amp; Nearby Hotels
+            Order Food, Canteens &amp; Nearby Hotels
           </h1>
           <p className="text-sm text-gray-600 mt-1">
-            Enter your budget (up to ₹500) to browse nearby hotels and meals sorted by lowest{' '}
-            <strong>total payable</strong>.
+            Click <strong>Order Now</strong> on any dish for 1-tap ordering with Campus Coupons &amp; Wallet Cashback.
           </p>
         </div>
 
@@ -119,9 +137,74 @@ export default function BudgetBitePage() {
         )}
       </div>
 
-      {/* Main 2-Column Layout: Left = Filters, Hotels & Food | Right = College Map */}
+      {/* Campus Coupons & Wallet Strip */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="p-3.5 rounded-2xl bg-gradient-to-r from-brand-50 to-orange-50 border border-orange-200 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-xl bg-brand-500 text-white flex items-center justify-center shrink-0">
+            <Tag className="h-4 w-4" />
+          </div>
+          <div className="text-xs">
+            <p className="font-extrabold text-charcoal">
+              FIRSTBIT30 <span className="text-brand-600">• ₹30 Off 1st Order</span>
+            </p>
+            <p className="text-gray-600">Valid on first campus order ≥ ₹100 (Demo)</p>
+          </div>
+        </div>
+
+        <div className="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+            <Wallet className="h-4 w-4" />
+          </div>
+          <div className="text-xs">
+            <p className="font-extrabold text-charcoal">
+              REPEAT10 <span className="text-emerald-700">• 10% Wallet Cashback</span>
+            </p>
+            <p className="text-gray-600">
+              Repeat orders save to Wallet (Bal: ₹{student?.walletBalance ?? 0})
+            </p>
+          </div>
+        </div>
+
+        <div className="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div className="text-xs">
+            <p className="font-extrabold text-charcoal">
+              CANTEEN10 <span className="text-purple-700">• ₹10 Off Canteens</span>
+            </p>
+            <p className="text-gray-600">On BIT Canteen &amp; Cafeteria orders ≥ ₹60</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Main 2-Column Layout: Left = Filters, Canteens/Hotels & Food | Right = College Map */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <div className="lg:col-span-8 space-y-6">
+        <div className="lg:col-span-8 space-y-5">
+          {/* Spot Type Tabs */}
+          <div className="flex flex-wrap gap-2">
+            {[
+              { id: 'all', label: 'All Spots (Canteens + Hotels)' },
+              { id: 'canteen', label: 'College Canteens & Cafeteria' },
+              { id: 'hotel', label: 'Nearby Hotels' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => {
+                  setSpotType(tab.id);
+                  setSelectedRestaurantId('');
+                }}
+                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                  spotType === tab.id
+                    ? 'bg-charcoal text-white shadow-sm'
+                    : 'bg-white border border-orange-100 text-gray-700 hover:bg-orange-50'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Search & Budget Filters */}
           <div className="card-surface p-5 space-y-4">
             <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -129,7 +212,7 @@ export default function BudgetBitePage() {
                 <IndianRupee className="h-4 w-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="number"
-                  min="50"
+                  min="30"
                   max="500"
                   value={maxTotal}
                   onChange={(e) => {
@@ -147,7 +230,7 @@ export default function BudgetBitePage() {
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="e.g. 'Veg lunch under ₹150' or 'biryani'"
+                  placeholder="e.g. 'maggi', 'veg meals', or 'biryani'"
                   className="w-full pl-10 pr-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-brand-500"
                 />
               </div>
@@ -231,26 +314,26 @@ export default function BudgetBitePage() {
             </div>
           </div>
 
-          {/* Nearby Hotels */}
-          {nearbyHotels.length > 0 && (
+          {/* Canteens & Nearby Hotels */}
+          {filteredSpots.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-lg text-charcoal flex items-center gap-2">
                   <Store className="h-5 w-5 text-brand-500" />
-                  Nearby Hotels (Demo)
+                  Tap a Canteen or Hotel to Filter (Demo)
                 </h2>
                 {selectedRestaurantId && (
                   <button
                     onClick={() => setSelectedRestaurantId('')}
                     className="text-xs font-bold text-brand-600 hover:underline"
                   >
-                    Show All Hotels
+                    Show All Spots
                   </button>
                 )}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {nearbyHotels.map((hotel) => {
+                {filteredSpots.map((hotel) => {
                   const isSelected = selectedRestaurantId === hotel.restaurantId;
                   return (
                     <button
@@ -265,7 +348,14 @@ export default function BudgetBitePage() {
                           : 'bg-white border-orange-100 hover:border-brand-300'
                       }`}
                     >
-                      <p className="font-bold text-sm text-charcoal truncate">{hotel.name}</p>
+                      <div className="flex items-center justify-between gap-1.5">
+                        <p className="font-bold text-sm text-charcoal truncate">{hotel.name}</p>
+                        {hotel.isCanteen && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 shrink-0">
+                            Canteen
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[11px] text-gray-500 truncate">{hotel.cuisine}</p>
                       {hotel.timings && (
                         <p className="text-[10px] text-gray-400 truncate mt-0.5">
@@ -300,17 +390,22 @@ export default function BudgetBitePage() {
 
           {loading ? (
             <LoadingSpinner label="Finding affordable meals..." />
-          ) : items.length === 0 ? (
+          ) : filteredItems.length === 0 ? (
             <div className="card-surface p-12 text-center">
               <p className="font-bold text-lg text-charcoal mb-1">No matching meals found</p>
               <p className="text-sm text-gray-500">
-                Try increasing your max amount (up to ₹500) or selecting All Hotels.
+                Try switching to All Spots or increasing your max amount (up to ₹500).
               </p>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-              {items.map((item) => (
-                <FoodCard key={item.itemId} item={item} onAddToGroup={handleAddToGroup} />
+              {filteredItems.map((item) => (
+                <FoodCard
+                  key={item.itemId}
+                  item={item}
+                  onOrderNow={(it) => setOrderItem(it)}
+                  onAddToGroup={handleAddToGroup}
+                />
               ))}
             </div>
           )}
@@ -321,6 +416,10 @@ export default function BudgetBitePage() {
           <CampusMapCard hotels={nearbyHotels} />
         </div>
       </div>
+
+      {orderItem && (
+        <QuickOrderModal item={orderItem} onClose={() => setOrderItem(null)} />
+      )}
     </div>
   );
 }

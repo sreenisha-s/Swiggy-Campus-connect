@@ -12,6 +12,7 @@ import groupRoutes from './routes/groupRoutes.js';
 import lunchRoutes from './routes/lunchRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import mcpRoutes from './routes/mcpRoutes.js';
+import orderRoutes from './routes/orderRoutes.js';
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.use('/api/groups', groupRoutes);
 app.use('/api/lunch-slots', lunchRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/mcp', mcpRoutes);
+app.use('/api/orders', orderRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

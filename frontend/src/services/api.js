@@ -1,6 +1,7 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const rawApiUrl = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/+$/, '');
+const API_URL = rawApiUrl.endsWith('/api') ? rawApiUrl : `${rawApiUrl}/api`;
 
 const api = axios.create({
   baseURL: API_URL,
@@ -58,6 +59,11 @@ export const mcpApi = {
   status: () => api.get('/mcp/status'),
   startAuth: () => api.post('/mcp/auth/start'),
   disconnect: () => api.post('/mcp/disconnect'),
+};
+
+export const orderApi = {
+  getOffers: () => api.get('/orders/offers'),
+  placeQuick: (data) => api.post('/orders/quick', data),
 };
 
 export default api;
