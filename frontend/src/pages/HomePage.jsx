@@ -11,24 +11,69 @@ import {
   CheckCircle2,
   Tag,
   Award,
+  Flame,
+  Coffee,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { foodApi } from '../services/api';
+import { FALLBACK_FOOD_IMAGE } from '../assets/foodFallbacks';
 import FoodCard from '../components/FoodCard';
 import QuickOrderModal from '../components/QuickOrderModal';
+
+const HERO_GALLERY = [
+  {
+    title: 'Hyderabadi & Chettinad Biryani',
+    price: 'From ₹119',
+    tag: 'Student Favorite',
+    image:
+      'https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    title: 'Homely Campus Veg Meals',
+    price: 'From ₹95',
+    tag: 'Canteen & Mess',
+    image:
+      'https://images.unsplash.com/photo-1546833999-b9f581a1996d?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    title: 'Crispy Masala Dosa & Tiffin',
+    price: 'From ₹85',
+    tag: 'Pure Veg',
+    image:
+      'https://images.unsplash.com/photo-1668236543090-82eba5ee5976?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    title: 'Chicken Rice & Chilli Chicken',
+    price: 'From ₹110',
+    tag: 'Under ₹150',
+    image:
+      'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=800&q=80',
+  },
+];
 
 export default function HomePage() {
   const { student } = useAuth();
   const navigate = useNavigate();
   const [quickPicks, setQuickPicks] = useState([]);
+  const [loadingPicks, setLoadingPicks] = useState(true);
   const [orderItem, setOrderItem] = useState(null);
 
   useEffect(() => {
     foodApi
       .discover({ maxTotal: 250 })
       .then((res) => setQuickPicks((res.data.items || []).slice(0, 6)))
-      .catch(() => setQuickPicks([]));
+      .catch(() => setQuickPicks([]))
+      .finally(() => setLoadingPicks(false));
   }, []);
+
+  const quickCategories = [
+    { label: 'Under ₹150 Meals', to: '/budgetbite?budgetRange=100-150', icon: Wallet },
+    { label: 'College Canteens', to: '/budgetbite', icon: Coffee },
+    { label: 'Veg Specials', to: '/budgetbite?dietary=veg', icon: Utensils },
+    { label: 'Biryani & Non-Veg', to: '/budgetbite?dietary=non-veg', icon: Flame },
+    { label: 'GroupSaver (3–5)', to: '/groupsaver', icon: Users },
+    { label: 'LunchSync Slots', to: '/lunchsync', icon: Clock },
+  ];
 
   const features = [
     {
@@ -89,24 +134,25 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero Section */}
+      {/* Hero Section with Food Photo Showcase */}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-50 via-[#FFFBF7] to-orange-100/50 border-b border-orange-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5">
+            {/* Left Copy */}
+            <div className="lg:col-span-6 space-y-5">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-orange-200 text-xs font-semibold text-brand-700 shadow-xs">
                 <Sparkles className="h-3.5 w-3.5 text-brand-500" />
                 Bannari Amman Institute of Technology • Hostel Food Companion
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-charcoal leading-[1.1]">
+              <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-charcoal leading-[1.12]">
                 Good Food. <span className="text-brand-500">Smart Groups.</span> Student Budgets.
               </h1>
 
-              <p className="text-base sm:text-lg text-gray-600 max-w-2xl leading-relaxed">
+              <p className="text-base sm:text-lg text-gray-600 max-w-xl leading-relaxed">
                 Order in 1 tap from <strong>BIT Canteens, Hostel Night Cafeteria</strong>, and nearby
-                hotels—with <strong>First-Order Offers</strong>, <strong>Repeat-Order Wallet Cashback</strong>,
-                and <strong>Student Rewards</strong>.
+                hotels—with <strong>First-Order Offers</strong>,{' '}
+                <strong>Repeat-Order Wallet Cashback</strong>, and <strong>Student Rewards</strong>.
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -124,7 +170,7 @@ export default function HomePage() {
                 </Link>
               </div>
 
-              <div className="pt-2 flex flex-wrap gap-5 text-xs font-medium text-gray-600">
+              <div className="pt-2 flex flex-wrap gap-4 text-xs font-medium text-gray-600">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" /> First Order ₹30 Off (FIRSTBIT30)
                 </span>
@@ -134,67 +180,96 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* Hero Summary Card */}
-            <div className="lg:col-span-5">
-              <div className="card-surface p-6 sm:p-7 space-y-5 bg-white/95">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                    Campus Research Grounding
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-orange-50 text-brand-700">
-                    ~50–100 Hostel Students
-                  </span>
-                </div>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  Designed around qualitative insights from approximately 50–100 hostel students:
-                </p>
-                <ul className="space-y-3 text-sm text-charcoal">
-                  <li className="flex items-start gap-2.5">
-                    <Utensils className="h-4 w-4 text-brand-500 mt-0.5 shrink-0" />
-                    <span>Typical student spending sits between ₹100–₹300 per order, plus ₹45–₹95 canteen bites.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Users className="h-4 w-4 text-brand-500 mt-0.5 shrink-0" />
-                    <span>Students frequently coordinate in groups of 3–5 to manage delivery charges.</span>
-                  </li>
-                  <li className="flex items-start gap-2.5">
-                    <Clock className="h-4 w-4 text-brand-500 mt-0.5 shrink-0" />
-                    <span>Lunch is a peak ordering window where waiting time matters most.</span>
-                  </li>
-                </ul>
-                <div className="rounded-xl bg-orange-50/80 border border-orange-100 p-3 text-xs text-gray-600 flex items-start gap-2">
-                  <ShieldCheck className="h-4 w-4 text-brand-600 shrink-0 mt-0.5" />
-                  <span>
-                    Catalog prices, coupons, and wallet rewards in this prototype are clearly marked as{' '}
-                    <strong>Demo Data</strong> unless connected via Swiggy Food MCP OAuth.
-                  </span>
-                </div>
+            {/* Right: Food Photo Showcase Grid */}
+            <div className="lg:col-span-6 space-y-3">
+              <div className="grid grid-cols-2 gap-3.5">
+                {HERO_GALLERY.map((dish) => (
+                  <Link
+                    key={dish.title}
+                    to="/budgetbite"
+                    className="group relative rounded-2xl overflow-hidden shadow-md border border-orange-100 bg-white aspect-[4/3]"
+                  >
+                    <img
+                      src={dish.image}
+                      alt={dish.title}
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_FOOD_IMAGE;
+                      }}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                    <span className="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-brand-500 text-white shadow-sm">
+                      {dish.tag}
+                    </span>
+                    <div className="absolute bottom-2.5 left-3 right-3 text-white">
+                      <p className="font-bold text-xs sm:text-sm leading-tight truncate">
+                        {dish.title}
+                      </p>
+                      <p className="text-[11px] text-orange-200 font-semibold mt-0.5">
+                        {dish.price} • Order Now →
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+
+              <div className="rounded-xl bg-white/90 border border-orange-100 px-3.5 py-2.5 text-[11px] text-gray-600 flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-4 w-4 text-brand-500 shrink-0" />
+                  Grounded in insights from ~50–100 hostel students (Demo catalog data)
+                </span>
+                <span className="font-bold text-brand-600 shrink-0">BIT Sathy</span>
               </div>
             </div>
+          </div>
+
+          {/* 1-Click Quick Category Strip */}
+          <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {quickCategories.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <Link
+                  key={cat.label}
+                  to={cat.to}
+                  className="flex items-center gap-2.5 p-3 rounded-2xl bg-white border border-orange-100 hover:border-brand-400 hover:shadow-sm transition-all text-xs font-bold text-charcoal"
+                >
+                  <div className="h-8 w-8 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <span className="truncate">{cat.label}</span>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* Instant 1-Tap Ordering Section */}
-      {quickPicks.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-6">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
-                1-Tap Ordering • No Searching Needed
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-charcoal mt-1">
-                Popular Right Now at BIT Canteens &amp; Nearby Hotels
-              </h2>
-            </div>
-            <Link
-              to="/budgetbite"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:underline"
-            >
-              See All Canteens &amp; Hotels <ArrowRight className="h-4 w-4" />
-            </Link>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-brand-600">
+              1-Tap Ordering • No Searching Needed
+            </span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-charcoal mt-1">
+              Popular Right Now at BIT Canteens &amp; Nearby Hotels
+            </h2>
           </div>
+          <Link
+            to="/budgetbite"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-brand-600 hover:underline"
+          >
+            See All Canteens &amp; Hotels <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
 
+        {loadingPicks ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="card-surface h-80 animate-pulse bg-orange-50/40" />
+            ))}
+          </div>
+        ) : quickPicks.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {quickPicks.map((item) => (
               <FoodCard
@@ -207,8 +282,20 @@ export default function HomePage() {
               />
             ))}
           </div>
-        </section>
-      )}
+        ) : (
+          <div className="card-surface p-8 text-center">
+            <p className="text-sm text-gray-600 mb-3">
+              Tap below to explore all BIT Sathy Canteens &amp; Nearby Hotels.
+            </p>
+            <Link
+              to="/budgetbite"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 text-white font-bold text-sm"
+            >
+              Open Food Menu <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        )}
+      </section>
 
       {/* Feature Cards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
