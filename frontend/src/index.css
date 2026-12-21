@@ -13,3 +13,33 @@
 .card-surface {
   @apply bg-white rounded-2xl border border-orange-100/80 shadow-sm;
 }
+
+@keyframes steamRise {
+  0% {
+    transform: translateY(12px) translateX(0px) scale(0.85);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.65;
+  }
+  65% {
+    transform: translateY(-48px) translateX(8px) scale(1.15);
+    opacity: 0.4;
+  }
+  100% {
+    transform: translateY(-90px) translateX(-6px) scale(1.35);
+    opacity: 0;
+  }
+}
+
+.steam-wisp {
+  animation: steamRise 4.2s ease-in-out infinite;
+}
+
+.steam-wisp-delay-1 {
+  animation: steamRise 4.8s ease-in-out 1.1s infinite;
+}
+
+.steam-wisp-delay-2 {
+  animation: steamRise 5.2s ease-in-out 2.2s infinite;
+}

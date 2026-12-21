@@ -112,6 +112,63 @@ export default function HomePage() {
         {/* Warm cream gradient overlay so left text is crisp and right artwork shines */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#FFF9F2]/95 via-[#FFF9F2]/85 to-[#FFF9F2]/20 lg:via-[#FFF9F2]/75 lg:to-transparent" />
 
+        {/* Live Animated Rising Steam / Smoke from Biryani & Masala Dosa */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[58%] overflow-hidden"
+        >
+          {/* Steam plume 1 (over Biryani pot) */}
+          <svg
+            viewBox="0 0 120 180"
+            className="steam-wisp absolute right-[28%] bottom-[38%] w-24 h-36 text-white/80 blur-[2px]"
+            fill="none"
+          >
+            <path
+              d="M55 165 C35 130, 80 105, 50 70 C28 45, 72 22, 56 5"
+              stroke="currentColor"
+              strokeWidth="10"
+              strokeLinecap="round"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 120 180"
+            className="steam-wisp-delay-1 absolute right-[22%] bottom-[40%] w-20 h-32 text-orange-50/75 blur-[3px]"
+            fill="none"
+          >
+            <path
+              d="M60 165 C80 125, 38 100, 66 65 C85 40, 42 20, 60 5"
+              stroke="currentColor"
+              strokeWidth="8"
+              strokeLinecap="round"
+            />
+          </svg>
+          {/* Steam plume 2 (over Masala Dosa & Sambar) */}
+          <svg
+            viewBox="0 0 120 180"
+            className="steam-wisp-delay-2 absolute right-[10%] bottom-[30%] w-20 h-32 text-white/75 blur-[2.5px]"
+            fill="none"
+          >
+            <path
+              d="M58 165 C38 135, 78 105, 52 72 C32 45, 74 22, 58 6"
+              stroke="currentColor"
+              strokeWidth="8"
+              strokeLinecap="round"
+            />
+          </svg>
+          <svg
+            viewBox="0 0 120 180"
+            className="steam-wisp absolute right-[35%] bottom-[32%] w-16 h-28 text-white/65 blur-[3px]"
+            fill="none"
+          >
+            <path
+              d="M55 165 C75 132, 36 105, 60 72 C76 48, 44 24, 58 8"
+              stroke="currentColor"
+              strokeWidth="7"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
           <div className="max-w-xl space-y-5">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/95 border border-orange-200 text-xs font-bold text-brand-700 shadow-xs">
