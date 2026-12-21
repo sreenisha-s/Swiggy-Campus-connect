@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { foodApi, studentApi } from '../services/api';
 import LoadingSpinner from '../components/LoadingSpinner';
 import StatusBadge from '../components/StatusBadge';
+import CampusMapCard from '../components/CampusMapCard';
 
 export default function DashboardPage() {
   const { student } = useAuth();
@@ -93,37 +94,35 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Detected Nearby Hotels for Student's College */}
-      {nearbyHotels.length > 0 && (
-        <div className="card-surface p-6 space-y-4">
+      {/* Detected Nearby Hotels + Right-Side College Map */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="lg:col-span-7 card-surface p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-lg text-charcoal flex items-center gap-2">
               <Store className="h-5 w-5 text-brand-500" />
-              Detected Nearby Hotels for {student?.college}
+              Nearby Hotels — Bannari Amman Institute of Technology
             </h2>
             <Link
-              to={`/budgetbite?college=${encodeURIComponent(student?.college || '')}`}
+              to="/budgetbite"
               className="text-xs font-bold text-brand-600 hover:underline inline-flex items-center gap-1"
             >
               Explore Menus <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {nearbyHotels.map((hotel) => (
               <Link
                 key={hotel.restaurantId}
-                to={`/budgetbite?college=${encodeURIComponent(student?.college || '')}`}
+                to="/budgetbite"
                 className="p-4 rounded-xl border border-orange-100 bg-[#FFFBF7] hover:border-brand-300 transition-colors"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-sm text-charcoal truncate">{hotel.name}</span>
-                  {hotel.rating && (
-                    <span className="text-[11px] font-bold text-emerald-700 shrink-0">
-                      ★ {hotel.rating}
-                    </span>
-                  )}
-                </div>
+                <span className="font-bold text-sm text-charcoal block truncate">{hotel.name}</span>
                 <p className="text-xs text-gray-500 truncate mt-0.5">{hotel.cuisine}</p>
+                {hotel.timings && (
+                  <p className="text-[11px] text-gray-400 truncate mt-0.5">
+                    {hotel.priceRange ? `${hotel.priceRange} • ` : ''}{hotel.timings}
+                  </p>
+                )}
                 <p className="text-[11px] text-brand-600 font-semibold mt-2 flex items-center gap-1">
                   <MapPin className="h-3 w-3 shrink-0" />
                   <span className="truncate">{hotel.campusDistance}</span>
@@ -132,7 +131,11 @@ export default function DashboardPage() {
             ))}
           </div>
         </div>
-      )}
+
+        <div className="lg:col-span-5">
+          <CampusMapCard hotels={nearbyHotels} />
+        </div>
+      </div>
 
       {/* Active Groups & LunchSync */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

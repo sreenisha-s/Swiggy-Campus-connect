@@ -381,17 +381,12 @@ const enrichItem = (item, college = '') => {
 };
 
 export const mockSwiggyAdapter = {
-  getRestaurants(college = '') {
-    const locality = getCampusLocality(college);
-    const catalog = findCampusCatalog(college);
+  getRestaurants() {
+    const catalog = findCampusCatalog('Bannari Amman Institute of Technology');
     const list = catalog ? catalog.restaurants : DEMO_RESTAURANTS;
-    return list.map((r, idx) => ({
+    return list.map((r) => ({
       ...r,
-      campusDistance:
-        catalog && r.campusDistance
-          ? r.campusDistance
-          : `${locality.distances[idx % locality.distances.length]} from ${locality.gate}`,
-      nearCollege: locality.collegeLabel,
+      nearCollege: 'Bannari Amman Institute of Technology',
       dataSource: 'demo-adapter',
       isDemoData: true,
     }));
@@ -403,9 +398,9 @@ export const mockSwiggyAdapter = {
     dietary = 'all',
     query = '',
     restaurantId = '',
-    college = '',
     includeUnavailable = false,
   } = {}) {
+    const college = 'Bannari Amman Institute of Technology';
     const catalog = findCampusCatalog(college);
     const baseItems = catalog ? catalog.items : RAW_DEMO_ITEMS;
     let items = baseItems.map((i) => enrichItem(i, college));

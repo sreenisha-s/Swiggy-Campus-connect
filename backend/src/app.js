@@ -16,9 +16,21 @@ import mcpRoutes from './routes/mcpRoutes.js';
 const app = express();
 
 app.use(helmet());
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  if (env.clientUrl === '*') return true;
+  if (
+    [env.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'].includes(origin)
+  ) {
+    return true;
+  }
+  return /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin);
+};
+
 app.use(
   cors({
-    origin: env.clientUrl === '*' ? '*' : [env.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+    origin: (origin, cb) =>
+      isAllowedOrigin(origin) ? cb(null, true) : cb(new Error('Not allowed by CORS')),
     credentials: true,
   })
 );

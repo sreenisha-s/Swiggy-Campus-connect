@@ -13,7 +13,17 @@ const startServer = async () => {
   const server = http.createServer(app);
   const io = new Server(server, {
     cors: {
-      origin: env.clientUrl === '*' ? '*' : [env.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'],
+      origin: (origin, cb) => {
+        if (
+          !origin ||
+          env.clientUrl === '*' ||
+          [env.clientUrl, 'http://localhost:5173', 'http://127.0.0.1:5173'].includes(origin) ||
+          /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin)
+        ) {
+          return cb(null, true);
+        }
+        return cb(new Error('Not allowed by CORS'));
+      },
       methods: ['GET', 'POST'],
     },
   });
