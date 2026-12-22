@@ -290,13 +290,38 @@ export default function QuickOrderModal({ item, onClose }) {
                     </label>
                   )}
 
-                  {/* Hostel / Desk Note */}
-                  <div>
+                  {/* Hostel / Campus Drop-Point Chips */}
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-bold text-gray-600">
+                      Quick BIT Campus Drop Point (Optional):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        'Main Hostel Gate',
+                        'Hostel Courtyard',
+                        'Academic Block Porch',
+                        'Library Steps',
+                        'Canteen Desk Pickup',
+                      ].map((spot) => (
+                        <button
+                          key={spot}
+                          type="button"
+                          onClick={() => setDeliveryNote(spot)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                            deliveryNote === spot
+                              ? 'bg-brand-500 text-white border-brand-500'
+                              : 'bg-white border-orange-200 text-gray-700 hover:bg-orange-50'
+                          }`}
+                        >
+                          {spot}
+                        </button>
+                      ))}
+                    </div>
                     <input
                       type="text"
                       value={deliveryNote}
                       onChange={(e) => setDeliveryNote(e.target.value)}
-                      placeholder="Optional note (e.g. Hostel Block A Gate / Pickup at counter)"
+                      placeholder="Or type custom drop note (e.g. Room 204)"
                       className="w-full px-3.5 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-brand-500"
                     />
                   </div>

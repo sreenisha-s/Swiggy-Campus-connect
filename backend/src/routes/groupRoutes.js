@@ -7,6 +7,7 @@ import {
   addItemToGroup,
   removeItemFromGroup,
   updateGroupStatus,
+  updateGroupSplitMode,
 } from '../controllers/groupController.js';
 import { protect } from '../middleware/auth.js';
 
@@ -21,5 +22,6 @@ router.post('/:code/join', joinGroup);
 router.post('/:code/items', addItemToGroup);
 router.delete('/:code/items/:itemSubId', removeItemFromGroup);
 router.patch('/:code/status', updateGroupStatus);
+router.patch('/:code/split', updateGroupSplitMode);
 
 export default router;

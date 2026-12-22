@@ -29,12 +29,21 @@ const BUDGET_RANGES = [
   { value: '300-500', label: '₹300 – ₹500' },
 ];
 
+const STUDENT_MODES = [
+  { id: 'all', label: 'All Cravings', query: '', maxTotal: '' },
+  { id: 'exam', label: 'Exam Night Fuel', query: 'maggi coffee sandwich omelette', maxTotal: '120' },
+  { id: 'postlab', label: 'Post-Lab Hungry', query: 'biryani parotta chicken rice', maxTotal: '250' },
+  { id: 'messskip', label: 'Mess-Skip Saver', query: 'meals tiffin dosa', maxTotal: '130' },
+  { id: 'squad', label: 'Squad Feast', query: 'combo feast', maxTotal: '500' },
+];
+
 export default function BudgetBitePage() {
   const { student } = useAuth();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
   const [spotType, setSpotType] = useState('all'); // 'all' | 'canteen' | 'hotel'
+  const [activeMode, setActiveMode] = useState('all');
   const [budgetRange, setBudgetRange] = useState(searchParams.get('budgetRange') || '');
   const [maxTotal, setMaxTotal] = useState(searchParams.get('maxTotal') || '');
   const [dietary, setDietary] = useState(searchParams.get('dietary') || 'all');
@@ -99,6 +108,20 @@ export default function BudgetBitePage() {
 
   const handleAddToGroup = (item) => {
     navigate(`/groupsaver?restaurantId=${item.restaurantId}&itemId=${item.itemId}`);
+  };
+
+  const applyStudentMode = (mode) => {
+    setActiveMode(mode.id);
+    setBudgetRange('');
+    setMaxTotal(mode.maxTotal);
+    setQuery(mode.query);
+    setSelectedRestaurantId('');
+    fetchMeals({
+      query: mode.query,
+      maxTotal: mode.maxTotal,
+      budgetRange: '',
+      restaurantId: '',
+    });
   };
 
   const filteredSpots = nearbyHotels.filter((h) => {
@@ -181,28 +204,50 @@ export default function BudgetBitePage() {
       {/* Main 2-Column Layout: Left = Filters, Canteens/Hotels & Food | Right = College Map */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-5">
-          {/* Spot Type Tabs */}
-          <div className="flex flex-wrap gap-2">
-            {[
-              { id: 'all', label: 'All Spots (Canteens + Hotels)' },
-              { id: 'canteen', label: 'College Canteens & Cafeteria' },
-              { id: 'hotel', label: 'Nearby Hotels' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => {
-                  setSpotType(tab.id);
-                  setSelectedRestaurantId('');
-                }}
-                className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
-                  spotType === tab.id
-                    ? 'bg-charcoal text-white shadow-sm'
-                    : 'bg-white border border-orange-100 text-gray-700 hover:bg-orange-50'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          {/* Spot Type Tabs + Student Mood Modes */}
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'all', label: 'All Spots (Canteens + Hotels)' },
+                { id: 'canteen', label: 'College Canteens & Cafeteria' },
+                { id: 'hotel', label: 'Nearby Hotels' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    setSpotType(tab.id);
+                    setSelectedRestaurantId('');
+                  }}
+                  className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                    spotType === tab.id
+                      ? 'bg-charcoal text-white shadow-sm'
+                      : 'bg-white border border-orange-100 text-gray-700 hover:bg-orange-50'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-brand-600 mr-1">
+                Campus Moods:
+              </span>
+              {STUDENT_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => applyStudentMode(m)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                    activeMode === m.id
+                      ? 'bg-brand-500 text-white border-brand-500 shadow-xs'
+                      : 'bg-white border-orange-200 text-gray-700 hover:bg-orange-50'
+                  }`}
+                >
+                  {m.label}
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Search & Budget Filters */}

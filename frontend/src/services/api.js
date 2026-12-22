@@ -43,6 +43,7 @@ export const groupApi = {
   addItem: (code, data) => api.post(`/groups/${code}/items`, data),
   removeItem: (code, itemSubId) => api.delete(`/groups/${code}/items/${itemSubId}`),
   updateStatus: (code, status) => api.patch(`/groups/${code}/status`, { status }),
+  updateSplit: (code, splitMode) => api.patch(`/groups/${code}/split`, { splitMode }),
 };
 
 export const lunchApi = {

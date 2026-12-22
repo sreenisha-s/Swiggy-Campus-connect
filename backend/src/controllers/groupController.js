@@ -350,3 +350,38 @@ export const updateGroupStatus = async (req, res, next) => {
     next(error);
   }
 };
+
+export const updateGroupSplitMode = async (req, res, next) => {
+  try {
+    const { splitMode } = req.body;
+    if (!['item', 'equal'].includes(splitMode)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Split mode must be either "item" or "equal".',
+      });
+    }
+
+    const group = await GroupOrder.findOne({
+      groupCode: req.params.code.toUpperCase(),
+    });
+    if (!group) {
+      return res.status(404).json({ success: false, message: 'Group order not found.' });
+    }
+
+    group.splitMode = splitMode;
+    recalculateGroupTotals(group);
+    await group.save();
+    emitGroupUpdate(group.groupCode, group);
+
+    res.json({
+      success: true,
+      message:
+        splitMode === 'equal'
+          ? 'Switched to Equal Split across all group members.'
+          : 'Switched to Split by Item (+ equal fee share).',
+      group,
+    });
+  } catch (error) {
+    next(error);
+  }
+};

@@ -65,11 +65,17 @@ export default function GroupOrderDetailsPage() {
   }, [socket, code]);
 
   const copyInviteLink = () => {
-    const link = `${window.location.origin}/groupsaver/${group.groupCode}`;
+    const link = `${window.location.origin}/#/groupsaver/${group.groupCode}`;
     navigator.clipboard.writeText(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
+
+  const whatsappInviteUrl = group
+    ? `https://wa.me/?text=${encodeURIComponent(
+        `Join my Swiggy Campus Connect GroupSaver order "${group.name}" from ${group.restaurantName} (${group.lunchSlot})! Use code ${group.groupCode} or open: ${window.location.origin}/#/groupsaver/${group.groupCode}`
+      )}`
+    : '#';
 
   const handleJoin = async () => {
     if (!student) {
@@ -120,6 +126,22 @@ export default function GroupOrderDetailsPage() {
     }
   };
 
+  const handleSplitModeChange = async (splitMode) => {
+    if (!student) {
+      navigate('/login', { state: { from: `/groupsaver/${code}` } });
+      return;
+    }
+    setError('');
+    setMessage('');
+    try {
+      const res = await groupApi.updateSplit(code, splitMode);
+      setGroup(res.data.group);
+      setMessage(res.data.message);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not change split mode.');
+    }
+  };
+
   if (loading) return <LoadingSpinner label="Loading GroupSaver order..." />;
   if (!group) {
     return (
@@ -163,6 +185,15 @@ export default function GroupOrderDetailsPage() {
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
             {copied ? 'Invite Link Copied!' : 'Copy Invite Link'}
           </button>
+
+          <a
+            href={whatsappInviteUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm hover:bg-emerald-700"
+          >
+            Share on WhatsApp
+          </a>
 
           {!isMember && group.status === 'open' && (
             <button
@@ -236,7 +267,38 @@ export default function GroupOrderDetailsPage() {
         {/* Right: Member Breakdown & Transparent Summary */}
         <div className="lg:col-span-5 space-y-5">
           <div className="card-surface p-5 space-y-4">
-            <h2 className="font-bold text-lg text-charcoal">Member Subtotals &amp; Fee Split</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <h2 className="font-bold text-lg text-charcoal">Member Subtotals &amp; Split</h2>
+              <div className="inline-flex rounded-xl bg-orange-50 p-1 border border-orange-200">
+                <button
+                  type="button"
+                  onClick={() => handleSplitModeChange('item')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                    (group.splitMode || 'item') === 'item'
+                      ? 'bg-brand-500 text-white shadow-xs'
+                      : 'text-gray-700 hover:text-brand-600'
+                  }`}
+                >
+                  Split by Item
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSplitModeChange('equal')}
+                  className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${
+                    group.splitMode === 'equal'
+                      ? 'bg-brand-500 text-white shadow-xs'
+                      : 'text-gray-700 hover:text-brand-600'
+                  }`}
+                >
+                  Split Equally
+                </button>
+              </div>
+            </div>
+            <p className="text-[11px] text-gray-500">
+              {group.splitMode === 'equal'
+                ? `Equal Split: Combined group total (₹${group.combinedTotal}) is divided equally across all ${group.members.length} members.`
+                : 'Item Split: Each student pays for their own added items + an equal share of delivery & platform fees.'}
+            </p>
 
             <div className="space-y-3">
               {group.members.map((member) => (
@@ -292,7 +354,27 @@ export default function GroupOrderDetailsPage() {
               ))}
             </div>
 
-            {/* Combined Group Total */}
+            {/* Combined Group Total + Solo vs Group Fee Comparison */}
+            <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-xs space-y-1">
+              <p className="font-bold text-emerald-900">Transparent Fee-Split Impact (Demo)</p>
+              <div className="flex justify-between text-emerald-800">
+                <span>If ordered solo (Delivery + Fee):</span>
+                <span>₹{group.deliveryCharge + group.platformFee} per student</span>
+              </div>
+              <div className="flex justify-between text-emerald-900 font-bold">
+                <span>Split across {Math.max(group.members.length, 1)} member(s):</span>
+                <span>
+                  ₹
+                  {Math.round(
+                    ((group.deliveryCharge + group.platformFee) /
+                      Math.max(group.members.filter((m) => m.items.length > 0).length || group.members.length, 1)) *
+                      100
+                  ) / 100}{' '}
+                  per student
+                </span>
+              </div>
+            </div>
+
             <div className="rounded-xl bg-orange-50 border border-orange-200 p-4 space-y-1.5 text-sm">
               <div className="flex justify-between text-gray-700">
                 <span>Combined Items Subtotal</span>

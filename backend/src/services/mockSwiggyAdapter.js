@@ -403,7 +403,12 @@ export const mockSwiggyAdapter = {
   } = {}) {
     const college = 'Bannari Amman Institute of Technology';
     const catalog = findCampusCatalog(college);
-    const baseItems = catalog ? catalog.items : RAW_DEMO_ITEMS;
+    // When filtering by a specific restaurantId (e.g. GroupSaver menu), search all items so legacy/seeded groups also load menus
+    const baseItems = restaurantId
+      ? ALL_RAW_ITEMS
+      : catalog
+      ? catalog.items
+      : RAW_DEMO_ITEMS;
     let items = baseItems.map((i) => enrichItem(i, college));
 
     if (!includeUnavailable) {

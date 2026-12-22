@@ -82,6 +82,11 @@ const groupOrderSchema = new mongoose.Schema(
       enum: ['open', 'locked', 'confirmed', 'cancelled'],
       default: 'open',
     },
+    splitMode: {
+      type: String,
+      enum: ['item', 'equal'],
+      default: 'item',
+    },
     members: [groupMemberSchema],
     itemsSubtotal: { type: Number, default: 0 },
     deliveryCharge: { type: Number, default: 30 },
